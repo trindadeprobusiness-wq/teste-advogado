@@ -12,6 +12,8 @@ import {
   X,
   BookOpen,
   Filter,
+  Lock,
+  Timer,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { libraryItems } from "@/lib/mock";
 import { toast } from "sonner";
+import { useSessionTimer } from "@/lib/session-timer-context";
+import { ScreenCaptureShield } from "@/components/ui/screen-capture-shield";
 
 const categories = [
   "Todos",
@@ -45,6 +49,7 @@ export default function BibliotecaPage() {
   const [showFavOnly, setShowFavOnly] = React.useState(false);
   const [items, setItems] = React.useState(libraryItems);
   const [previewItem, setPreviewItem] = React.useState<string | null>(null);
+  const { isLocked, display, remaining } = useSessionTimer();
 
   const toggleFavorite = (id: string) => {
     setItems((prev) =>
@@ -244,12 +249,21 @@ export default function BibliotecaPage() {
                     </Button>
                     <Button
                       size="sm"
-                      className="flex-1"
-                      onClick={() =>
-                        toast.success("Download registrado e marcado com watermark forense.")
-                      }
+                      className={`flex-1 ${isLocked ? 'opacity-70' : ''}`}
+                      disabled={isLocked}
+                      onClick={() => {
+                        if (isLocked) {
+                          toast.error(`Downloads bloqueados! Aguarde ${display} para baixar.`);
+                          return;
+                        }
+                        toast.success("Download registrado e marcado com watermark forense.");
+                      }}
                     >
-                      <Download className="h-3.5 w-3.5" /> Baixar
+                      {isLocked ? (
+                        <><Lock className="h-3.5 w-3.5" /> {display}</>
+                      ) : (
+                        <><Download className="h-3.5 w-3.5" /> Baixar</>
+                      )}
                     </Button>
                   </div>
                 </CardContent>
@@ -282,28 +296,30 @@ export default function BibliotecaPage() {
                 </Button>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto">
-                {/* Simulated preview */}
-                <div className="space-y-4 rounded-xl border border-border bg-white p-6 text-gray-800">
-                  <div className="text-center">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600">
-                      LEXTERRA — Biblioteca Jurídica
-                    </p>
-                    <h3 className="mt-1 text-sm font-bold">{previewData.title}</h3>
+                {/* Simulated preview — protected from screen capture */}
+                <ScreenCaptureShield className="rounded-xl overflow-hidden">
+                  <div className="space-y-4 rounded-xl border border-border bg-white p-6 text-gray-800">
+                    <div className="text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600">
+                        LEXTERRA — Biblioteca Jurídica
+                      </p>
+                      <h3 className="mt-1 text-sm font-bold">{previewData.title}</h3>
+                    </div>
+                    <div className="space-y-2 text-xs leading-relaxed text-gray-600">
+                      <div className="h-2 w-full rounded bg-gray-100" />
+                      <div className="h-2 w-5/6 rounded bg-gray-100" />
+                      <div className="h-2 w-full rounded bg-gray-100" />
+                      <div className="h-2 w-3/4 rounded bg-gray-100" />
+                      <div className="mt-3 h-2.5 w-1/3 rounded bg-gray-200" />
+                      <div className="h-2 w-full rounded bg-gray-100" />
+                      <div className="h-2 w-full rounded bg-gray-100" />
+                      <div className="h-2 w-2/3 rounded bg-gray-100" />
+                    </div>
+                    <div className="pointer-events-none text-center text-[9px] text-gray-300">
+                      Preview simulado — documento completo disponível no download
+                    </div>
                   </div>
-                  <div className="space-y-2 text-xs leading-relaxed text-gray-600">
-                    <div className="h-2 w-full rounded bg-gray-100" />
-                    <div className="h-2 w-5/6 rounded bg-gray-100" />
-                    <div className="h-2 w-full rounded bg-gray-100" />
-                    <div className="h-2 w-3/4 rounded bg-gray-100" />
-                    <div className="mt-3 h-2.5 w-1/3 rounded bg-gray-200" />
-                    <div className="h-2 w-full rounded bg-gray-100" />
-                    <div className="h-2 w-full rounded bg-gray-100" />
-                    <div className="h-2 w-2/3 rounded bg-gray-100" />
-                  </div>
-                  <div className="pointer-events-none text-center text-[9px] text-gray-300">
-                    Preview simulado — documento completo disponível no download
-                  </div>
-                </div>
+                </ScreenCaptureShield>
                 <div className="mt-4 flex justify-end gap-2">
                   <Button
                     variant="outline"
@@ -314,12 +330,22 @@ export default function BibliotecaPage() {
                   </Button>
                   <Button
                     size="sm"
+                    disabled={isLocked}
+                    className={isLocked ? 'opacity-70' : ''}
                     onClick={() => {
+                      if (isLocked) {
+                        toast.error(`Downloads bloqueados! Aguarde ${display} para baixar.`);
+                        return;
+                      }
                       toast.success("Download registrado e marcado com watermark forense.");
                       setPreviewItem(null);
                     }}
                   >
-                    <Download className="h-4 w-4" /> Baixar
+                    {isLocked ? (
+                      <><Lock className="h-4 w-4" /> {display}</>
+                    ) : (
+                      <><Download className="h-4 w-4" /> Baixar</>
+                    )}
                   </Button>
                 </div>
               </CardContent>

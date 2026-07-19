@@ -11,6 +11,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSessionTimer } from "@/lib/session-timer-context";
 
 const PROOFS = [
   { value: "+2.400", label: "advogados na plataforma" },
@@ -21,10 +22,12 @@ const PROOFS = [
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
+  const { start } = useSessionTimer();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    start(); // Start the 60-second session timer
     setTimeout(() => router.push("/"), 850);
   };
 
